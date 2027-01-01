@@ -4,6 +4,7 @@ import { toast } from "sonner"
 import { useParams } from "wouter"
 import { Page } from "@/components/page"
 import { AddTestersDialog } from "@/components/feedback/add-testers-dialog"
+import { SignupSheet } from "@/components/signup-sheet"
 import { StatusBadge } from "@/components/status-badge"
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
@@ -44,6 +45,7 @@ export default function Signups() {
   const [pages, setPages] = useState<Signup[][]>([])
   const [next, setNext] = useState(0)
   const [selected, setSelected] = useState<Set<number>>(new Set())
+  const [openId, setOpenId] = useState<number | null>(null)
   const [confirming, setConfirming] = useState<{ action: Action; ids: number[] } | null>(null)
 
   useEffect(() => {
@@ -216,7 +218,9 @@ export default function Signups() {
                   />
                 </TableCell>
                 <TableCell className="max-w-64 truncate font-medium">
-                  {s.email}
+                  <button type="button" onClick={() => setOpenId(s.id)} className="max-w-full cursor-pointer truncate align-bottom hover:underline" title="See details">
+                    {s.email}
+                  </button>
                   {s.utm_source === "tester" ? (
                     <span className="ml-2 text-xs font-normal text-muted-foreground" title="Added by you to send feedback. Gets no waitlist or launch email.">
                       tester
@@ -225,9 +229,14 @@ export default function Signups() {
                     s.unsubscribed_at && <span className="ml-2 text-xs font-normal text-muted-foreground">unsubscribed</span>
                   )}
                   {s.answer && (
-                    <span className="block truncate text-xs font-normal text-muted-foreground" title={s.answer}>
+                    <button
+                      type="button"
+                      onClick={() => setOpenId(s.id)}
+                      className="block w-full cursor-pointer truncate text-left text-xs font-normal text-muted-foreground hover:text-foreground"
+                      title={s.answer}
+                    >
                       {s.answer}
-                    </span>
+                    </button>
                   )}
                 </TableCell>
                 <TableCell>
@@ -284,6 +293,8 @@ export default function Signups() {
           </Button>
         </div>
       )}
+
+      <SignupSheet signup={rows.find((r) => r.id === openId)} onClose={() => setOpenId(null)} />
 
       <AlertDialog open={!!confirming} onOpenChange={(o) => !o && setConfirming(null)}>
         <AlertDialogContent>
